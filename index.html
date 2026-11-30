@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic Bench Recovery Bot</title>
+    <style>
+        body {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            font-family: monospace;
+            margin: 0;
+            padding: 20px;
+        }
+        textarea, pre {
+            background-color: #282828;
+            color: #d4d4d4;
+            border: none;
+            resize: none;
+            padding: 10px;
+        }
+        button {
+            background-color: #555;
+            color: #d4d4d4;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #777;
+        }
+    </style>
+</head>
+<body>
+    <h1>Agentic Bench Recovery Bot</h1>
+    <textarea id="input" rows="10" cols="50">
+{
+    "bench1": "running",
+    "bench2": "hung",
+    "bench3": "hung"
+}
+    </textarea>
+    <button id="run">Run</button>
+    <pre id="output"></pre>
+
+    <script>
+        document.getElementById('run').addEventListener('click', runDemo);
+        window.onload = runDemo;
+
+        function runDemo() {
+            const input = document.getElementById('input').value;
+            const benches = JSON.parse(input);
+            const playbook = generateRecoveryPlaybook(benches);
+            const result = executeRecoveryPlaybook(benches, playbook);
+            document.getElementById('output').textContent = JSON.stringify(result, null, 2);
+        }
+
+        function detectHungBenches(benches) {
+            return Object.keys(benches).filter(bench => benches[bench] === 'hung');
+        }
+
+        function executeRecoveryPlaybook(benches, playbook) {
+            const hungBenches = detectHungBenches(benches);
+            hungBenches.forEach(bench => {
+                if (bench in playbook) {
+                    benches[bench] = 'recovered';
+                }
+            });
+            return benches;
+        }
+
+        function generateRecoveryPlaybook(benches) {
+            return Object.keys(benches).reduce((playbook, bench) => {
+                if (benches[bench] === 'hung') {
+                    playbook[bench] = 'reboot';
+                }
+                return playbook;
+            }, {});
+        }
+    </script>
+</body>
+</html>
